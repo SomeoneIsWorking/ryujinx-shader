@@ -1,4 +1,5 @@
 using Ryujinx.Graphics.Shader.IntermediateRepresentation;
+using Ryujinx.Graphics.Shader.Translation;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -8,7 +9,7 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
 {
     static class AstOptimizer
     {
-        public static void Optimize(StructuredProgramContext context)
+        public static void Optimize(StructuredProgramContext context, TargetLanguage targetLanguage)
         {
             AstBlock mainBlock = context.CurrentFunction.MainBlock;
 
@@ -39,7 +40,8 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
                 }
             }
 
-            RemoveEmptyBlocks(mainBlock);
+            // Only GLSL has a form for "else if", in SPIR-V the "if" stays inside its "else".
+            RemoveEmptyBlocks(mainBlock, targetLanguage == TargetLanguage.Glsl);
         }
 
         // SPIR-V functions take pointers to local variables, so an argument must stay one.
@@ -90,7 +92,7 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
             }
         }
 
-        private static void RemoveEmptyBlocks(AstBlock mainBlock)
+        private static void RemoveEmptyBlocks(AstBlock mainBlock, bool mergeElseIf)
         {
             Queue<AstBlock> pending = new();
 
@@ -135,7 +137,7 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
                         parent.Remove(block);
                     }
                 }
-                else if (isIf && parent.Type == AstBlockType.Else && parent.Count == (hasElse ? 2 : 1))
+                else if (mergeElseIf && isIf && parent.Type == AstBlockType.Else && parent.Count == (hasElse ? 2 : 1))
                 {
                     AstBlock parentOfParent = parent.Parent;
 

@@ -382,9 +382,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
                         }
                     }
 
-                    bool hasElse = AstHelper.Next(e.Block) is AstBlock nextBlock &&
-                        (nextBlock.Type == AstBlockType.Else ||
-                         nextBlock.Type == AstBlockType.ElseIf);
+                    bool hasElse = AstHelper.Next(e.Block) is AstBlock { Type: AstBlockType.Else };
 
                     // Re-enter the parent block.
                     if (e.Block.Parent != null && !hasElse)
