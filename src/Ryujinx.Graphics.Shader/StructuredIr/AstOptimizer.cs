@@ -24,7 +24,7 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
                     {
                         bool isWorthPropagating = propVar.Uses.Count == 1 || IsWorthPropagating(assignment.Source);
 
-                        if (propVar.Defs.Count == 1 && isWorthPropagating)
+                        if (propVar.Defs.Count == 1 && isWorthPropagating && !IsCallArgument(propVar))
                         {
                             PropagateExpression(propVar, assignment.Source);
                         }
@@ -40,6 +40,12 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
             }
 
             RemoveEmptyBlocks(mainBlock);
+        }
+
+        // SPIR-V functions take pointers to local variables, so an argument must stay one.
+        private static bool IsCallArgument(AstOperand propVar)
+        {
+            return propVar.Uses.Any(use => use is AstOperation { Inst: Instruction.Call });
         }
 
         private static bool IsWorthPropagating(IAstNode source)
