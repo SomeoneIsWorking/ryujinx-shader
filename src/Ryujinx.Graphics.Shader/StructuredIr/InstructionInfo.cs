@@ -191,6 +191,24 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
             return type;
         }
 
+        // Such an instruction has to run where it is, even when nothing uses its result.
+        public static bool HasSideEffects(Instruction inst)
+        {
+            return (inst & Instruction.Mask) is
+                Instruction.AtomicAdd or
+                Instruction.AtomicAnd or
+                Instruction.AtomicCompareAndSwap or
+                Instruction.AtomicMaxS32 or
+                Instruction.AtomicMaxU32 or
+                Instruction.AtomicMinS32 or
+                Instruction.AtomicMinU32 or
+                Instruction.AtomicOr or
+                Instruction.AtomicSwap or
+                Instruction.AtomicXor or
+                Instruction.Call or
+                Instruction.ImageAtomic;
+        }
+
         public static bool IsUnary(Instruction inst)
         {
             if (inst == Instruction.Copy)

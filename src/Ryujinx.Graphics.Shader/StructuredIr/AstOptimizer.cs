@@ -23,15 +23,22 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
                 {
                     if (node is AstAssignment assignment && assignment.Destination is AstOperand propVar)
                     {
+                        bool hasSideEffects = assignment.Source is AstOperation source && InstructionInfo.HasSideEffects(source.Inst);
+
                         bool isWorthPropagating = propVar.Uses.Count == 1 || IsWorthPropagating(assignment.Source);
 
-                        if (propVar.Defs.Count == 1 && isWorthPropagating && !IsCallArgument(propVar))
+                        if (propVar.Defs.Count == 1 && isWorthPropagating && !hasSideEffects && !IsCallArgument(propVar))
                         {
                             PropagateExpression(propVar, assignment.Source);
                         }
 
                         if (propVar.Type == OperandType.LocalVariable && propVar.Uses.Count == 0)
                         {
+                            if (hasSideEffects)
+                            {
+                                visitor.Block.AddBefore(assignment, assignment.Source);
+                            }
+
                             visitor.Block.Remove(assignment);
 
                             context.CurrentFunction.Locals.Remove(propVar);

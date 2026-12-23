@@ -1,4 +1,5 @@
 using Ryujinx.Graphics.Shader.IntermediateRepresentation;
+using Ryujinx.Graphics.Shader.StructuredIr;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -397,27 +398,7 @@ namespace Ryujinx.Graphics.Shader.Translation.Optimizations
 
         private static bool HasSideEffects(INode node)
         {
-            if (node is Operation operation)
-            {
-                switch (operation.Inst & Instruction.Mask)
-                {
-                    case Instruction.AtomicAdd:
-                    case Instruction.AtomicAnd:
-                    case Instruction.AtomicCompareAndSwap:
-                    case Instruction.AtomicMaxS32:
-                    case Instruction.AtomicMaxU32:
-                    case Instruction.AtomicMinS32:
-                    case Instruction.AtomicMinU32:
-                    case Instruction.AtomicOr:
-                    case Instruction.AtomicSwap:
-                    case Instruction.AtomicXor:
-                    case Instruction.Call:
-                    case Instruction.ImageAtomic:
-                        return true;
-                }
-            }
-
-            return false;
+            return node is Operation operation && InstructionInfo.HasSideEffects(operation.Inst);
         }
 
         private static bool DestIsLocalVar(INode node)
