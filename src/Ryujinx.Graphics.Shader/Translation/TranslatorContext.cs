@@ -174,6 +174,11 @@ namespace Ryujinx.Graphics.Shader.Translation
             Definitions.LastInVertexPipeline = true;
         }
 
+        public void SetDefaultOutputs(UInt128 components)
+        {
+            AttributeUsage.SetDefaultOutputs(components);
+        }
+
         public void SetNextStage(TranslatorContext nextStage)
         {
             AttributeUsage.MergeFromtNextStage(

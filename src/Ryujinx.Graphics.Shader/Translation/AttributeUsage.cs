@@ -88,6 +88,23 @@ namespace Ryujinx.Graphics.Shader.Translation
             }
         }
 
+        /// <summary>
+        /// Gives components this stage never writes the hardware's default value, for a next stage that reads them.
+        /// </summary>
+        /// <param name="components">One bit per component, four per attribute</param>
+        public void SetDefaultOutputs(UInt128 components)
+        {
+            NextInputAttributesComponents |= components;
+
+            for (int index = 0; index < 32; index++)
+            {
+                if ((components >> (index * 4) & 0xF) != UInt128.Zero)
+                {
+                    UsedOutputAttributes |= 1 << index;
+                }
+            }
+        }
+
         private void MergeOutputUserAttributes(bool gpPassthrough, int mask, IEnumerable<int> perPatch)
         {
             _nextUsedInputAttributes = mask;
