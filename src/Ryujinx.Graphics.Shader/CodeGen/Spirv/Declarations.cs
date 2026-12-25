@@ -230,6 +230,17 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
                 int setIndex = context.TargetApi == TargetApi.Vulkan ? image.Set : 0;
 
                 Dim dim = GetDim(image.Type);
+                ImageFormat format = GetImageFormat(image.Format);
+
+                if (format == ImageFormat.Unknown)
+                {
+                    // Only stores come without a format.
+                    context.AddCapability(Capability.StorageImageWriteWithoutFormat);
+                }
+                else if (NeedsExtendedFormats(format))
+                {
+                    context.AddCapability(Capability.StorageImageExtendedFormats);
+                }
 
                 SpvInstruction imageType = context.TypeImage(
                     context.GetType(image.Format.GetComponentType()),
@@ -238,7 +249,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
                     image.Type.HasFlag(SamplerType.Array),
                     image.Type.HasFlag(SamplerType.Multisample),
                     AccessQualifier.ReadWrite,
-                    GetImageFormat(image.Format));
+                    format);
 
                 SpvInstruction imagePointerType = context.TypePointer(StorageClass.UniformConstant, imageType);
                 SpvInstruction imageArrayPointerType = imagePointerType;
@@ -282,6 +293,14 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
                 SamplerType.TextureBuffer => Dim.Buffer,
                 _ => throw new ArgumentException($"Invalid sampler type \"{type & SamplerType.Mask}\"."),
             };
+        }
+
+        private static bool NeedsExtendedFormats(ImageFormat format)
+        {
+            return format is not (ImageFormat.Rgba32f or ImageFormat.Rgba16f or ImageFormat.R32f or
+                ImageFormat.Rgba8 or ImageFormat.Rgba8Snorm or
+                ImageFormat.Rgba32i or ImageFormat.Rgba16i or ImageFormat.Rgba8i or ImageFormat.R32i or
+                ImageFormat.Rgba32ui or ImageFormat.Rgba16ui or ImageFormat.Rgba8ui or ImageFormat.R32ui);
         }
 
         private static ImageFormat GetImageFormat(TextureFormat format)
@@ -389,7 +408,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             {
                 if (context.Definitions.Stage != ShaderStage.Vertex)
                 {
-                    SpvInstruction perVertexInputStructType = CreatePerVertexStructType(context);
+                    SpvInstruction perVertexInputStructType = CreatePerVertexStructType(context, StorageKind.Input);
                     int arraySize = context.Definitions.Stage == ShaderStage.Geometry ? context.Definitions.InputTopology.InputVertexCount : 32;
                     SpvInstruction perVertexInputArrayType = context.TypeArray(perVertexInputStructType, context.Constant(context.TypeU32(), arraySize));
                     SpvInstruction perVertexInputPointerType = context.TypePointer(StorageClass.Input, perVertexInputArrayType);
@@ -406,12 +425,15 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
                     {
                         context.MemberDecorate(perVertexInputStructType, 0, Decoration.PassthroughNV);
                         context.MemberDecorate(perVertexInputStructType, 1, Decoration.PassthroughNV);
-                        context.MemberDecorate(perVertexInputStructType, 2, Decoration.PassthroughNV);
-                        context.MemberDecorate(perVertexInputStructType, 3, Decoration.PassthroughNV);
+
+                        if (HasClipDistances(context, StorageKind.Input))
+                        {
+                            context.MemberDecorate(perVertexInputStructType, 2, Decoration.PassthroughNV);
+                        }
                     }
                 }
 
-                SpvInstruction perVertexOutputStructType = CreatePerVertexStructType(context);
+                SpvInstruction perVertexOutputStructType = CreatePerVertexStructType(context, StorageKind.Output);
 
                 void DecorateTfo(IoVariable ioVariable, int fieldIndex)
                 {
@@ -425,7 +447,11 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
 
                 DecorateTfo(IoVariable.Position, 0);
                 DecorateTfo(IoVariable.PointSize, 1);
-                DecorateTfo(IoVariable.ClipDistance, 2);
+
+                if (HasClipDistances(context, StorageKind.Output))
+                {
+                    DecorateTfo(IoVariable.ClipDistance, 2);
+                }
 
                 SpvInstruction perVertexOutputArrayType;
 
@@ -447,21 +473,26 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             }
         }
 
-        private static SpvInstruction CreatePerVertexStructType(CodeGenContext context)
+        private static bool HasClipDistances(CodeGenContext context, StorageKind storageKind)
         {
+            return context.Info.IoDefinitions.Contains(new IoDefinition(storageKind, IoVariable.ClipDistance));
+        }
+
+        private static SpvInstruction CreatePerVertexStructType(CodeGenContext context, StorageKind storageKind)
+        {
+            // Every distance declared takes part in clipping, written or not, and a device may have no more than 8.
+            bool clips = HasClipDistances(context, storageKind);
+
             SpvInstruction vec4FloatType = context.TypeVector(context.TypeFP32(), 4);
             SpvInstruction floatType = context.TypeFP32();
-            SpvInstruction array8FloatType = context.TypeArray(context.TypeFP32(), context.Constant(context.TypeU32(), 8));
-            SpvInstruction array1FloatType = context.TypeArray(context.TypeFP32(), context.Constant(context.TypeU32(), 1));
-
-            SpvInstruction perVertexStructType = context.TypeStruct(true, vec4FloatType, floatType, array8FloatType, array1FloatType);
+            SpvInstruction perVertexStructType = clips
+                ? context.TypeStruct(true, vec4FloatType, floatType, context.TypeArray(floatType, context.Constant(context.TypeU32(), 8)))
+                : context.TypeStruct(true, vec4FloatType, floatType);
 
             context.Name(perVertexStructType, "gl_PerVertex");
 
             context.MemberName(perVertexStructType, 0, "gl_Position");
             context.MemberName(perVertexStructType, 1, "gl_PointSize");
-            context.MemberName(perVertexStructType, 2, "gl_ClipDistance");
-            context.MemberName(perVertexStructType, 3, "gl_CullDistance");
 
             context.Decorate(perVertexStructType, Decoration.Block);
 
@@ -472,8 +503,13 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
 
             context.MemberDecorate(perVertexStructType, 0, Decoration.BuiltIn, (LiteralInteger)BuiltIn.Position);
             context.MemberDecorate(perVertexStructType, 1, Decoration.BuiltIn, (LiteralInteger)BuiltIn.PointSize);
-            context.MemberDecorate(perVertexStructType, 2, Decoration.BuiltIn, (LiteralInteger)BuiltIn.ClipDistance);
-            context.MemberDecorate(perVertexStructType, 3, Decoration.BuiltIn, (LiteralInteger)BuiltIn.CullDistance);
+
+            if (clips)
+            {
+                context.AddCapability(Capability.ClipDistance);
+                context.MemberName(perVertexStructType, 2, "gl_ClipDistance");
+                context.MemberDecorate(perVertexStructType, 2, Decoration.BuiltIn, (LiteralInteger)BuiltIn.ClipDistance);
+            }
 
             return perVertexStructType;
         }
