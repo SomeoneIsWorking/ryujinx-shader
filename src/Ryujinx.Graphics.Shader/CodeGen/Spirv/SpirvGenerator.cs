@@ -55,6 +55,12 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             context.AddCapability(Capability.ImageQuery);
             context.AddCapability(Capability.SampledBuffer);
 
+            if (parameters.HostCapabilities.PreservesNan)
+            {
+                context.AddExtension("SPV_KHR_float_controls");
+                context.AddCapability(Capability.SignedZeroInfNanPreserve);
+            }
+
             if (parameters.HostCapabilities.SupportsShaderFloat64)
             {
                 context.AddCapability(Capability.Float64);
@@ -186,6 +192,11 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             if (funcIndex == 0)
             {
                 context.AddEntryPoint(context.Definitions.Stage.Convert(), spvFunc, "main", context.GetMainInterface());
+
+                if (context.HostCapabilities.PreservesNan)
+                {
+                    context.AddExecutionMode(spvFunc, ExecutionMode.SignedZeroInfNanPreserve, (SpvLiteralInteger)32);
+                }
 
                 if (context.Definitions.Stage == ShaderStage.TessellationControl)
                 {

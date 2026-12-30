@@ -362,6 +362,7 @@ namespace Ryujinx.Graphics.Shader.Translation
                 originalDefinitions.OmapTargets);
 
             HostCapabilities hostCapabilities = new HostCapabilities(
+                GpuAccessor.QueryHostPreservesNan(),
                 GpuAccessor.QueryHostReducedPrecision(),
                 GpuAccessor.QueryHostSupportsFragmentShaderInterlock(),
                 GpuAccessor.QueryHostSupportsFragmentShaderOrderingIntel(),

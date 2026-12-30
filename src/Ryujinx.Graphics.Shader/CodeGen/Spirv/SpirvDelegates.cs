@@ -63,9 +63,9 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
         public readonly FuncBinaryInstruction IAdd;
         public readonly FuncBinaryInstruction FDiv;
         public readonly FuncBinaryInstruction SDiv;
-        public readonly FuncBinaryInstruction GlslFMax;
+        public readonly FuncBinaryInstruction GlslNMax;
         public readonly FuncBinaryInstruction GlslSMax;
-        public readonly FuncBinaryInstruction GlslFMin;
+        public readonly FuncBinaryInstruction GlslNMin;
         public readonly FuncBinaryInstruction GlslSMin;
         public readonly FuncBinaryInstruction FMod;
         public readonly FuncBinaryInstruction FMul;
@@ -102,7 +102,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
         public readonly FuncQuaternaryInstruction AtomicXor;
 
         // Ternary
-        public readonly FuncTernaryInstruction GlslFClamp;
+        public readonly FuncTernaryInstruction GlslNClamp;
         public readonly FuncTernaryInstruction GlslSClamp;
         public readonly FuncTernaryInstruction GlslFma;
 
@@ -171,9 +171,9 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             IAdd = context.IAdd;
             FDiv = context.FDiv;
             SDiv = context.SDiv;
-            GlslFMax = context.GlslFMax;
+            GlslNMax = context.GlslNMax;
             GlslSMax = context.GlslSMax;
-            GlslFMin = context.GlslFMin;
+            GlslNMin = context.GlslNMin;
             GlslSMin = context.GlslSMin;
             FMod = context.FMod;
             FMul = context.FMul;
@@ -210,7 +210,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             AtomicXor = context.AtomicXor;
 
             // Ternary
-            GlslFClamp = context.GlslFClamp;
+            GlslNClamp = context.GlslNClamp;
             GlslSClamp = context.GlslSClamp;
             GlslFma = context.GlslFma;
 

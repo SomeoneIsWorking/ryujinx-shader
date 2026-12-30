@@ -2,6 +2,7 @@ namespace Ryujinx.Graphics.Shader.Translation
 {
     class HostCapabilities
     {
+        public readonly bool PreservesNan;
         public readonly bool ReducedPrecision;
         public readonly bool SupportsFragmentShaderInterlock;
         public readonly bool SupportsFragmentShaderOrderingIntel;
@@ -13,6 +14,7 @@ namespace Ryujinx.Graphics.Shader.Translation
         public readonly bool SupportsViewportMask;
 
         public HostCapabilities(
+            bool preservesNan,
             bool reducedPrecision,
             bool supportsFragmentShaderInterlock,
             bool supportsFragmentShaderOrderingIntel,
@@ -23,6 +25,7 @@ namespace Ryujinx.Graphics.Shader.Translation
             bool supportsTextureShadowLod,
             bool supportsViewportMask)
         {
+            PreservesNan = preservesNan;
             ReducedPrecision = reducedPrecision;
             SupportsFragmentShaderInterlock = supportsFragmentShaderInterlock;
             SupportsFragmentShaderOrderingIntel = supportsFragmentShaderOrderingIntel;

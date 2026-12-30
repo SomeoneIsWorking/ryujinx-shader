@@ -329,6 +329,15 @@ namespace Ryujinx.Graphics.Shader
         }
 
         /// <summary>
+        /// Queries whether shaders on the host can ask that NaN, infinity and the sign of zero are preserved.
+        /// </summary>
+        /// <returns>True if a shader may declare SignedZeroInfNanPreserve for 32-bit floats, false otherwise</returns>
+        bool QueryHostPreservesNan()
+        {
+            return false;
+        }
+
+        /// <summary>
         /// Queries host GPU support for 64-bit floating point (double precision) operations on the shader.
         /// </summary>
         /// <returns>True if the GPU and driver supports double operations, false otherwise</returns>
