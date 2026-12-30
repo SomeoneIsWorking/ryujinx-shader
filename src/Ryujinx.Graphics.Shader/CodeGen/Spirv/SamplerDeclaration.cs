@@ -1,3 +1,4 @@
+using Ryujinx.Graphics.Shader.Translation;
 using Spv.Generator;
 
 namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
@@ -8,6 +9,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
         public readonly Instruction SampledImageType;
         public readonly Instruction SampledImagePointerType;
         public readonly Instruction Image;
+        public readonly AggregateType SampledType;
         public readonly bool IsIndexed;
 
         public SamplerDeclaration(
@@ -15,12 +17,14 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
             Instruction sampledImageType,
             Instruction sampledImagePointerType,
             Instruction image,
+            AggregateType sampledType,
             bool isIndexed)
         {
             ImageType = imageType;
             SampledImageType = sampledImageType;
             SampledImagePointerType = sampledImagePointerType;
             Image = image;
+            SampledType = sampledType;
             IsIndexed = isIndexed;
         }
     }

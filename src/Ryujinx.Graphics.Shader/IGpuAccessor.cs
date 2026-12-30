@@ -427,6 +427,17 @@ namespace Ryujinx.Graphics.Shader
         }
 
         /// <summary>
+        /// Queries what the shader gets from a sampled texture. Vulkan leaves a mismatch with its format undefined.
+        /// </summary>
+        /// <param name="handle">Texture handle</param>
+        /// <param name="cbufSlot">Constant buffer slot for the texture handle</param>
+        /// <returns>Sint or Uint for integer formats, Float for all others</returns>
+        AttributeType QuerySampledType(int handle, int cbufSlot = -1)
+        {
+            return AttributeType.Float;
+        }
+
+        /// <summary>
         /// Gets the size in bytes of a bound constant buffer for the current shader stage.
         /// </summary>
         /// <param name="slot">The number of the constant buffer to get the size from</param>

@@ -1369,7 +1369,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
 
             bool colorIsVector = isGather || !isShadow;
 
-            SpvInstruction resultType = colorIsVector ? context.TypeVector(context.TypeFP32(), 4) : context.TypeFP32();
+            SpvInstruction resultType = colorIsVector ? context.TypeVector(context.GetType(declaration.SampledType), 4) : context.TypeFP32();
 
             if (intCoords)
             {
@@ -1415,7 +1415,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
                 result = context.ImageSampleImplicitLod(resultType, image, pCoords, operandsMask, operands);
             }
 
-            AggregateType swizzledResultType = AggregateType.FP32;
+            AggregateType swizzledResultType = declaration.SampledType;
 
             if (colorIsVector)
             {

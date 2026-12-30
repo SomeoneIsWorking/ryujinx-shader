@@ -1,3 +1,5 @@
+using Ryujinx.Graphics.Shader.Translation;
+
 namespace Ryujinx.Graphics.Shader
 {
     readonly struct TextureDefinition
@@ -10,6 +12,8 @@ namespace Ryujinx.Graphics.Shader
         public SamplerType Type { get; }
         public TextureFormat Format { get; }
         public TextureUsageFlags Flags { get; }
+        /// <summary>What a sampled texture gives: FP32, or S32 and U32 for integer formats.</summary>
+        public AggregateType SampledType { get; }
 
         public TextureDefinition(
             int set,
@@ -19,7 +23,8 @@ namespace Ryujinx.Graphics.Shader
             string name,
             SamplerType type,
             TextureFormat format,
-            TextureUsageFlags flags)
+            TextureUsageFlags flags,
+            AggregateType sampledType = AggregateType.FP32)
         {
             Set = set;
             Binding = binding;
@@ -29,6 +34,7 @@ namespace Ryujinx.Graphics.Shader
             Type = type;
             Format = format;
             Flags = flags;
+            SampledType = sampledType;
         }
 
         public TextureDefinition(int set, int binding, string name, SamplerType type) : this(set, binding, 1, false, name, type, TextureFormat.Unknown, TextureUsageFlags.None)
@@ -37,7 +43,7 @@ namespace Ryujinx.Graphics.Shader
 
         public TextureDefinition SetFlag(TextureUsageFlags flag)
         {
-            return new TextureDefinition(Set, Binding, ArrayLength, Separate, Name, Type, Format, Flags | flag);
+            return new TextureDefinition(Set, Binding, ArrayLength, Separate, Name, Type, Format, Flags | flag, SampledType);
         }
     }
 }

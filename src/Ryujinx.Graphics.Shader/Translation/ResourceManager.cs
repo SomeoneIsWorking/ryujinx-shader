@@ -381,7 +381,8 @@ namespace Ryujinx.Graphics.Shader.Translation
                 $"{_stagePrefix}_{nameSuffix}",
                 meta.Type,
                 info.Format,
-                meta.UsageFlags);
+                meta.UsageFlags,
+                isImage ? AggregateType.FP32 : _gpuAccessor.QuerySampledType(handle, cbufSlot).Aggregate);
 
             if (isImage)
             {

@@ -1,3 +1,4 @@
+using Ryujinx.Graphics.Shader.Translation;
 using System.Collections.Generic;
 
 namespace Ryujinx.Graphics.Shader.StructuredIr
@@ -66,14 +67,15 @@ namespace Ryujinx.Graphics.Shader.StructuredIr
 
         public static TextureFormat GetTextureFormat(IGpuAccessor gpuAccessor, int handle, int cbufSlot = -1)
         {
+            TextureFormat format = gpuAccessor.QueryTextureFormat(handle, cbufSlot);
+
             // When the formatted load extension is supported, we don't need to
             // specify a format, we can just declare it without a format and the GPU will handle it.
-            if (gpuAccessor.QueryHostSupportsImageLoadFormatted())
+            // Integers still have to be declared: the type of the values must match the format's.
+            if (gpuAccessor.QueryHostSupportsImageLoadFormatted() && format.GetComponentType() == AggregateType.FP32)
             {
                 return TextureFormat.Unknown;
             }
-
-            TextureFormat format = gpuAccessor.QueryTextureFormat(handle, cbufSlot);
 
             if (format == TextureFormat.Unknown)
             {

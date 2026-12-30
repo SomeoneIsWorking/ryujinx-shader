@@ -176,7 +176,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
                     };
 
                     imageType = context.TypeImage(
-                        context.TypeFP32(),
+                        context.GetType(sampler.SampledType),
                         dim,
                         sampler.Type.HasFlag(SamplerType.Shadow),
                         sampler.Type.HasFlag(SamplerType.Array),
@@ -213,6 +213,7 @@ namespace Ryujinx.Graphics.Shader.CodeGen.Spirv
                     sampledImageType,
                     sampledImagePointerType,
                     sampledImageVariable,
+                    sampler.SampledType,
                     sampler.ArrayLength != 1));
                 context.SamplersTypes.Add(new(sampler.Set, sampler.Binding), sampler.Type);
 
